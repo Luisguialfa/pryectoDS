@@ -12,6 +12,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Session | null>(null);
   const [verificando, setVerificando] = useState(Boolean(supabase));
   const [iniciando, setIniciando] = useState(false);
+  const [cerrando, setCerrando] = useState(false);
   const [error, setError] = useState<string | null>(errorRetorno ? t.errorInicioSesion : null);
 
   useEffect(() => {
@@ -20,6 +21,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((evento, nuevaSesion) => {
       setSesion(nuevaSesion);
       setVerificando(false);
+      setIniciando(false);
 
       if (nuevaSesion) {
         setError(null);
@@ -50,14 +52,43 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
     }
   }
 
-  if (sesion) return <>{children}</>;
+  async function cerrarSesion() {
+    if (!supabase) return;
+
+    setError(null);
+    setCerrando(true);
+
+    try {
+      const { error: errorCierre } = await supabase.auth.signOut({ scope: 'local' });
+      if (errorCierre) throw errorCierre;
+    } catch {
+      setError(t.errorCierreSesion);
+    } finally {
+      setCerrando(false);
+    }
+  }
+
+  if (sesion) {
+    return (
+      <div className="aplicacion-autenticada">
+        <header className="barra-sesion">
+          <span>{sesion.user.email ?? t.sesionIniciada}</span>
+          <button type="button" onClick={cerrarSesion} disabled={cerrando}>
+            {cerrando ? t.cerrandoSesion : t.cerrarSesion}
+          </button>
+          {error && <p className="error" role="alert">{error}</p>}
+        </header>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <main className="pantalla">
       <section className="tarjeta" aria-labelledby="titulo">
         <h1 id="titulo">{t.titulo}</h1>
 
-        <button type="button" onClick={iniciarSesion} disabled={!supabase || verificando || iniciando}>
+        <button type="button" onClick={iniciarSesion} disabled={!supabase || verificando || iniciando || cerrando}>
           {verificando ? t.verificandoSesion : iniciando ? t.iniciandoSesion : t.iniciarSesionGoogle}
         </button>
 

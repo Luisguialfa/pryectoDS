@@ -12,4 +12,8 @@ export const en: Textos = {
   iniciandoSesion: 'Signing in...',
   errorInicioSesion: 'Could not sign in. Please try again.',
   faltaSupabase: 'The authentication service is not configured.',
+  sesionIniciada: 'Signed in',
+  cerrarSesion: 'Sign out',
+  cerrandoSesion: 'Signing out...',
+  errorCierreSesion: 'Could not confirm sign-out.',
 };

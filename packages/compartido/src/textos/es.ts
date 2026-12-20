@@ -10,6 +10,10 @@ export const es = {
   iniciandoSesion: 'Iniciando sesión...',
   errorInicioSesion: 'No se pudo iniciar sesión. Inténtalo nuevamente.',
   faltaSupabase: 'Falta configurar el servicio de autenticación.',
+  sesionIniciada: 'Sesión iniciada',
+  cerrarSesion: 'Cerrar sesión',
+  cerrandoSesion: 'Cerrando sesión...',
+  errorCierreSesion: 'No se pudo confirmar el cierre de sesión.',
 };
 
 // Los demás idiomas deben tener exactamente estas mismas claves.

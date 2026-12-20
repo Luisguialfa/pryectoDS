@@ -68,3 +68,29 @@ pre {
 .error {
   color: #b91c1c;
 }
+
+.aplicacion-autenticada {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.aplicacion-autenticada .pantalla {
+  flex: 1;
+  min-height: 0;
+}
+
+.barra-sesion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: white;
+}
+
+.barra-sesion button {
+  width: auto;
+}
