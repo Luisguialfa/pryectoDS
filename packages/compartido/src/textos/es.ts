@@ -1,5 +1,7 @@
 export const es = {
   titulo: 'Salón de Juegos',
+  idioma: 'Idioma',
+  nombreIdioma: 'Español',
   probarConexion: 'Probar conexión',
   conectando: 'Conectando con el API...',
   respuestaApi: 'Respuesta del API',

@@ -2,6 +2,8 @@ import type { Textos } from './es';
 
 export const en: Textos = {
   titulo: 'Game Room',
+  idioma: 'Language',
+  nombreIdioma: 'English',
   probarConexion: 'Test connection',
   conectando: 'Connecting to the API...',
   respuestaApi: 'API response',

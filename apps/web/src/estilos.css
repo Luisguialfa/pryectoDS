@@ -119,3 +119,22 @@ pre {
   background-color: #e2e8f0;
   color: #172033;
 }
+
+.selector-idioma {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarjeta .selector-idioma {
+  margin-bottom: 16px;
+}
+
+.selector-idioma select {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: inherit;
+  font: inherit;
+}

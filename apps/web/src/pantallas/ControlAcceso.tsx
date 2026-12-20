@@ -1,19 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { textos } from '@salon/compartido';
 import { supabase } from '../servicios/supabase';
+import { useIdioma } from '../idioma/ControladorIdioma';
+import SelectorIdioma from '../idioma/SelectorIdioma';
 
-const t = textos.es;
 const urlRetorno = new URL(window.location.href);
 const fragmentoRetorno = new URLSearchParams(urlRetorno.hash.slice(1));
 const errorRetorno = urlRetorno.searchParams.has('error') || fragmentoRetorno.has('error');
+type ErrorAcceso = 'errorInicioSesion' | 'errorCierreSesion';
 
 export default function ControlAcceso({ children }: { children: ReactNode }) {
+  const { t } = useIdioma();
   const [sesion, setSesion] = useState<Session | null>(null);
   const [verificando, setVerificando] = useState(Boolean(supabase));
   const [iniciando, setIniciando] = useState(false);
   const [cerrando, setCerrando] = useState(false);
-  const [error, setError] = useState<string | null>(errorRetorno ? t.errorInicioSesion : null);
+  const [error, setError] = useState<ErrorAcceso | null>(errorRetorno ? 'errorInicioSesion' : null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -26,7 +28,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
       if (nuevaSesion) {
         setError(null);
       } else if (evento === 'INITIAL_SESSION' && urlRetorno.searchParams.has('code')) {
-        setError(t.errorInicioSesion);
+        setError('errorInicioSesion');
       }
     });
 
@@ -47,7 +49,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
 
       if (errorAcceso) throw errorAcceso;
     } catch {
-      setError(t.errorInicioSesion);
+      setError('errorInicioSesion');
       setIniciando(false);
     }
   }
@@ -62,7 +64,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
       const { error: errorCierre } = await supabase.auth.signOut({ scope: 'local' });
       if (errorCierre) throw errorCierre;
     } catch {
-      setError(t.errorCierreSesion);
+      setError('errorCierreSesion');
     } finally {
       setCerrando(false);
     }
@@ -73,10 +75,11 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
       <div className="aplicacion-autenticada">
         <header className="barra-sesion">
           <span>{sesion.user.email ?? t.sesionIniciada}</span>
+          <SelectorIdioma />
           <button type="button" onClick={cerrarSesion} disabled={cerrando}>
             {cerrando ? t.cerrandoSesion : t.cerrarSesion}
           </button>
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="error" role="alert">{t[error]}</p>}
         </header>
         {children}
       </div>
@@ -87,6 +90,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
     <main className="pantalla">
       <section className="tarjeta" aria-labelledby="titulo">
         <h1 id="titulo">{t.titulo}</h1>
+        <SelectorIdioma />
 
         <button type="button" onClick={iniciarSesion} disabled={!supabase || verificando || iniciando || cerrando}>
           {verificando ? t.verificandoSesion : iniciando ? t.iniciandoSesion : t.iniciarSesionGoogle}
@@ -94,7 +98,7 @@ export default function ControlAcceso({ children }: { children: ReactNode }) {
 
         <div className="resultado" aria-live="polite">
           {!supabase && <p className="error">{t.faltaSupabase}</p>}
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error">{t[error]}</p>}
         </div>
       </section>
     </main>
