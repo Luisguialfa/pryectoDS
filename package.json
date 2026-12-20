@@ -1,0 +1,13 @@
+{
+  "name": "salon-de-juegos",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "movil": "npm run start --workspace=@salon/movil",
+    "tipos": "npm run tipos --workspaces --if-present"
+  }
+}

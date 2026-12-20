@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Claves y direcciones propias de cada computadora
+.env
+.env.*
+!.env.example
