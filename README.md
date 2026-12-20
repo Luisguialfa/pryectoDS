@@ -15,4 +15,8 @@ Desde la raíz del proyecto:
 
 El API debe permitir peticiones desde el origen de la aplicación web.
 
+Para utilizar Supabase Auth, configurar en `apps/web/.env.local` las variables
+`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con la URL del proyecto
+y su clave pública. Las claves privadas de Supabase se utilizan únicamente en el servidor.
+
 Para compilar la aplicación web, ejecutar npm run build --workspace=@salon/web.
