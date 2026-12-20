@@ -26,3 +26,7 @@ Para compilar la aplicación web, ejecutar npm run build --workspace=@salon/web.
 Para probar el dibujo de Damas y Memoria con distintos estilos, abrir
 `http://localhost:5173/?prueba=tablero` mientras Vite está en ejecución.
 Esta vista está disponible durante el desarrollo.
+
+El selector de idioma aplica los textos de español e inglés de forma inmediata
+y conserva la preferencia en el navegador. Para incorporar un idioma nuevo,
+agregar sus textos al paquete compartido y registrarlo en el índice de idiomas.

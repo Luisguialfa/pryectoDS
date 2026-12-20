@@ -1,20 +1,22 @@
 import { useState } from 'react';
-import { obtenerSalud, textos, type RespuestaSalud } from '@salon/compartido';
+import { obtenerSalud, type RespuestaSalud } from '@salon/compartido';
+import { useIdioma } from '../idioma/ControladorIdioma';
 
 const URL_API = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
-const t = textos.es;
+type ErrorConexion = 'faltaUrlApi' | 'errorConexion';
 
 export default function PruebaConexion() {
+  const { t } = useIdioma();
   const [cargando, setCargando] = useState(false);
   const [respuesta, setRespuesta] = useState<RespuestaSalud | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorConexion | null>(null);
 
   async function probarConexion() {
     setRespuesta(null);
     setError(null);
 
     if (!URL_API) {
-      setError(t.faltaUrlApi);
+      setError('faltaUrlApi');
       return;
     }
 
@@ -22,7 +24,7 @@ export default function PruebaConexion() {
     try {
       setRespuesta(await obtenerSalud(URL_API));
     } catch {
-      setError(t.errorConexion);
+      setError('errorConexion');
     } finally {
       setCargando(false);
     }
@@ -37,7 +39,7 @@ export default function PruebaConexion() {
         </button>
 
         <div className="resultado" aria-live="polite">
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error">{t[error]}</p>}
           {respuesta && (
             <>
               <h2>{t.respuestaApi}</h2>

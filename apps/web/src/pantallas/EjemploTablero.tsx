@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { crearTablero, estilosDamas, estilosMemoria, textos, type Posicion } from '@salon/compartido';
+import { crearTablero, estilosDamas, estilosMemoria, type Posicion } from '@salon/compartido';
 import Tablero from '../componentes/Tablero';
-
-const t = textos.es;
+import { useIdioma } from '../idioma/ControladorIdioma';
+import SelectorIdioma from '../idioma/SelectorIdioma';
 
 const ejemploDamas = crearTablero(8, 8, ({ fila, columna }) => {
   if ((fila + columna) % 2 === 0) return { fondo: 'clara' };
@@ -26,13 +26,14 @@ const ejemploMemoria = crearTablero(4, 4, ({ fila, columna }) => ({
 }));
 
 const juegos = {
-  damas: { nombre: t.damas, tablero: ejemploDamas, estilos: estilosDamas },
-  memoria: { nombre: t.memoria, tablero: ejemploMemoria, estilos: estilosMemoria },
+  damas: { tablero: ejemploDamas, estilos: estilosDamas },
+  memoria: { tablero: ejemploMemoria, estilos: estilosMemoria },
 };
 
 type Juego = keyof typeof juegos;
 
 export default function EjemploTablero() {
+  const { t } = useIdioma();
   const [juego, setJuego] = useState<Juego>('damas');
   const [numeroEstilo, setNumeroEstilo] = useState(0);
   const [seleccion, setSeleccion] = useState<Posicion | null>(null);
@@ -47,6 +48,7 @@ export default function EjemploTablero() {
   return (
     <main className="pantalla-tablero">
       <h1>{t.titulo}</h1>
+      <SelectorIdioma />
       <div className="opciones-tablero">
         {(Object.keys(juegos) as Juego[]).map((clave) => (
           <button
@@ -55,7 +57,7 @@ export default function EjemploTablero() {
             aria-pressed={clave === juego}
             onClick={() => elegirJuego(clave)}
           >
-            {juegos[clave].nombre}
+            {t[clave]}
           </button>
         ))}
       </div>

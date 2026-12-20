@@ -1,11 +1,11 @@
 import {
   mismaPosicion,
-  textos,
   type EstiloFicha,
   type EstiloTablero,
   type Posicion,
   type Tablero as DatosTablero,
 } from '@salon/compartido';
+import { useIdioma } from '../idioma/ControladorIdioma';
 import './Tablero.css';
 
 type Props = {
@@ -15,9 +15,8 @@ type Props = {
   alTocar: (posicion: Posicion) => void;
 };
 
-const t = textos.es;
-
 export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: Props) {
+  const { t } = useIdioma();
   return (
     <div
       className="tablero"

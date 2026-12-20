@@ -126,7 +126,8 @@ pre {
   gap: 8px;
 }
 
-.tarjeta .selector-idioma {
+.tarjeta .selector-idioma,
+.pantalla-tablero .selector-idioma {
   margin-bottom: 16px;
 }
 
