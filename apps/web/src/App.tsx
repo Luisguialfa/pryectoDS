@@ -1,5 +1,10 @@
 import PruebaConexion from './pantallas/PruebaConexion';
+import ControlAcceso from './pantallas/ControlAcceso';
 
 export default function App() {
-  return <PruebaConexion />;
+  return (
+    <ControlAcceso>
+      <PruebaConexion />
+    </ControlAcceso>
+  );
 }

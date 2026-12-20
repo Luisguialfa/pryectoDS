@@ -7,4 +7,9 @@ export const en: Textos = {
   respuestaApi: 'API response',
   errorConexion: 'Could not connect to the API.',
   faltaUrlApi: 'The API address is not configured.',
+  iniciarSesionGoogle: 'Sign in with Google',
+  verificandoSesion: 'Checking session...',
+  iniciandoSesion: 'Signing in...',
+  errorInicioSesion: 'Could not sign in. Please try again.',
+  faltaSupabase: 'The authentication service is not configured.',
 };
