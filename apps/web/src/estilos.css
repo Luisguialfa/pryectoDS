@@ -103,3 +103,19 @@ pre {
   min-height: 100vh;
   padding: 16px;
 }
+
+.opciones-tablero {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.opciones-tablero button,
+.cambiar-estilo {
+  width: auto;
+}
+
+.opciones-tablero button[aria-pressed="false"] {
+  background-color: #e2e8f0;
+  color: #172033;
+}

@@ -22,3 +22,7 @@ El proveedor Google debe estar habilitado en Supabase Auth y la dirección de la
 web debe estar incluida en las URL de redirección permitidas (por ejemplo, `http://localhost:5173/`).
 
 Para compilar la aplicación web, ejecutar npm run build --workspace=@salon/web.
+
+Para probar el dibujo de Damas y Memoria con distintos estilos, abrir
+`http://localhost:5173/?prueba=tablero` mientras Vite está en ejecución.
+Esta vista está disponible durante el desarrollo.
