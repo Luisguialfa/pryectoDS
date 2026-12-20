@@ -1,9 +1,5 @@
-import { textos } from '@salon/compartido';
+import PruebaConexion from './pantallas/PruebaConexion';
 
 export default function App() {
-  return (
-    <main className="pantalla">
-      <h1>{textos.es.titulo}</h1>
-    </main>
-  );
+  return <PruebaConexion />;
 }
