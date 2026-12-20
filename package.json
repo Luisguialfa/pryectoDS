@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "web": "npm run dev --workspace=@salon/web",
     "movil": "npm run start --workspace=@salon/movil",
     "tipos": "npm run tipos --workspaces --if-present"
   }
