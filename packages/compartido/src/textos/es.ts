@@ -14,6 +14,13 @@ export const es = {
   cerrarSesion: 'Cerrar sesión',
   cerrandoSesion: 'Cerrando sesión...',
   errorCierreSesion: 'No se pudo confirmar el cierre de sesión.',
+  fila: 'Fila',
+  columna: 'Columna',
+  damas: 'Damas',
+  memoria: 'Memoria',
+  cambiarEstilo: 'Cambiar estilo',
+  tocaCasilla: 'Toca una casilla',
+  verTablero: 'Ver tablero',
 };
 
 // Los demás idiomas deben tener exactamente estas mismas claves.

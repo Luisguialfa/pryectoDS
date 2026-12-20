@@ -2,3 +2,5 @@
 export * from './tipos';
 export * from './api';
 export * from './textos';
+export * from './tablero';
+export * from './estilosTablero';

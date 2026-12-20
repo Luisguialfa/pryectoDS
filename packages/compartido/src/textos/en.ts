@@ -16,4 +16,11 @@ export const en: Textos = {
   cerrarSesion: 'Sign out',
   cerrandoSesion: 'Signing out...',
   errorCierreSesion: 'Could not confirm sign-out.',
+  fila: 'Row',
+  columna: 'Column',
+  damas: 'Checkers',
+  memoria: 'Memory',
+  cambiarEstilo: 'Change style',
+  tocaCasilla: 'Tap a square',
+  verTablero: 'View board',
 };
