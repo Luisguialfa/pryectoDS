@@ -5,6 +5,6 @@ dist/
 .DS_Store
 
 # Claves y direcciones propias de cada computadora
-.env
+*.env
 .env.*
 !.env.example
