@@ -9,5 +9,8 @@
   "scripts": {
     "movil": "npm run start --workspace=@salon/movil",
     "tipos": "npm run tipos --workspaces --if-present"
+  },
+  "overrides": {
+    "react": "19.3.0"
   }
 }
