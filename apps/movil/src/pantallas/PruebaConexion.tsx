@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { obtenerSalud, textos, type RespuestaSalud } from '@salon/compartido';
+import { obtenerSalud, type RespuestaSalud } from '@salon/compartido';
+
+import { useIdioma } from '../idioma/ContextoIdioma';
+import { colores } from '../tema';
 
 // Expo reemplaza esta variable por el valor de .env.local.
 const URL_API = process.env.EXPO_PUBLIC_API_URL;
 
-// El cambio de idioma se agrega en SCRUM-14.
-const t = textos.es;
-
 // Pantalla de prueba: llama al API por medio del paquete compartido y muestra el JSON.
 export default function PruebaConexion() {
+  const { texto } = useIdioma();
   const [cargando, setCargando] = useState(false);
   const [respuesta, setRespuesta] = useState<RespuestaSalud | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export default function PruebaConexion() {
     setError(null);
 
     if (!URL_API) {
-      setError(t.faltaUrlApi);
+      setError(texto.faltaUrlApi);
       return;
     }
 
@@ -27,7 +28,7 @@ export default function PruebaConexion() {
     try {
       setRespuesta(await obtenerSalud(URL_API));
     } catch {
-      setError(t.errorConexion);
+      setError(texto.errorConexion);
     } finally {
       setCargando(false);
     }
@@ -35,7 +36,7 @@ export default function PruebaConexion() {
 
   return (
     <View style={estilos.pantalla}>
-      <Text style={estilos.titulo}>{t.titulo}</Text>
+      <Text style={estilos.titulo}>{texto.titulo}</Text>
 
       <Pressable
         style={[estilos.boton, cargando && estilos.botonInactivo]}
@@ -43,13 +44,13 @@ export default function PruebaConexion() {
         disabled={cargando}
         accessibilityRole="button"
       >
-        <Text style={estilos.textoBoton}>{t.probarConexion}</Text>
+        <Text style={estilos.textoBoton}>{texto.probarConexion}</Text>
       </Pressable>
 
       {cargando && (
         <View style={estilos.resultado}>
           <ActivityIndicator />
-          <Text>{t.conectando}</Text>
+          <Text>{texto.conectando}</Text>
         </View>
       )}
 
@@ -57,7 +58,7 @@ export default function PruebaConexion() {
 
       {respuesta && (
         <View style={estilos.resultado}>
-          <Text style={estilos.subtitulo}>{t.respuestaApi}</Text>
+          <Text style={estilos.subtitulo}>{texto.respuestaApi}</Text>
           <Text style={estilos.json}>{JSON.stringify(respuesta, null, 2)}</Text>
         </View>
       )}
@@ -72,7 +73,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     gap: 20,
     padding: 24,
-    backgroundColor: '#fff',
+    backgroundColor: colores.fondo,
   },
   titulo: { fontSize: 28, fontWeight: 'bold' },
   subtitulo: { fontSize: 16, fontWeight: '600' },

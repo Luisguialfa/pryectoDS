@@ -1,14 +1,7 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import {
-  mismaPosicion,
-  textos,
-  type EstiloFicha,
-  type EstiloTablero,
-  type Posicion,
-  type Tablero as DatosTablero,
-} from '@salon/compartido';
+import {mismaPosicion, type EstiloFicha, type EstiloTablero, type Posicion, type Tablero as DatosTablero,} from '@salon/compartido';
+import { useIdioma } from '../idioma/ContextoIdioma';
 
-const t = textos.es;
 const MARGEN = 16;
 const BORDE = 4;
 
@@ -21,6 +14,8 @@ type Props = {
 
 // Dibuja el tablero de cualquier juego. No aplica reglas: solo avisa qué casilla se tocó.
 export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: Props) {
+  const { texto } = useIdioma();
+
   // La casilla más grande con la que el tablero se ve completo en la pantalla.
   const { width, height } = useWindowDimensions();
   const ancho = (width - 2 * (MARGEN + BORDE)) / tablero.columnas;
@@ -39,7 +34,7 @@ export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: P
                 key={columna}
                 onPress={() => alTocar(posicion)}
                 accessibilityRole="button"
-                accessibilityLabel={`${t.fila} ${fila + 1}, ${t.columna} ${columna + 1}`}
+                accessibilityLabel={`${texto.fila} ${fila + 1}, ${texto.columna} ${columna + 1}`}
                 style={[
                   estilos.casilla,
                   { width: lado, height: lado, backgroundColor: estilo.fondos[casilla.fondo] },
@@ -62,9 +57,7 @@ function Ficha({ estilo, lado }: { estilo?: EstiloFicha; lado: number }) {
 
   const tamano = lado * 0.76;
   return (
-    <View
-      style={[
-        estilos.ficha,
+    <View style={[estilos.ficha,
         {
           width: tamano,
           height: tamano,
