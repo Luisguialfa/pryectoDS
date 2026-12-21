@@ -1,17 +1,33 @@
 export const es = {
+  // Cómo se muestra este idioma en el selector.
+  nombreIdioma: 'Español',
+  banderaIdioma: '🇪🇸',
+
   titulo: 'Salón de Juegos',
+  bienvenida: '¡Bienvenido!',
+  eligeJuego: 'Elige un juego para empezar',
+  dosJugadores: '2 jugadores',
+
+  memoria: 'Memoria',
+  descripcionMemoria: 'Encuentra más parejas de cartas que tu rival.',
+  damas: 'Damas',
+  descripcionDamas: 'Captura todas las fichas de tu rival.',
+  juegoNoEncontrado: 'Este juego no existe.',
+
+  ajustes: 'Ajustes',
+  idioma: 'Idioma',
+  cerrar: 'Cerrar',
+
+  fila: 'Fila',
+  columna: 'Columna',
+  tocaCasilla: 'Toca una casilla',
+  cambiarEstilo: 'Cambiar estilo',
+
   probarConexion: 'Probar conexión',
   conectando: 'Conectando con el API...',
   respuestaApi: 'Respuesta del API',
   errorConexion: 'No se pudo conectar con el API.',
   faltaUrlApi: 'Falta configurar la dirección del API.',
-  fila: 'Fila',
-  columna: 'Columna',
-  damas: 'Damas',
-  memoria: 'Memoria',
-  cambiarEstilo: 'Cambiar estilo',
-  tocaCasilla: 'Toca una casilla',
-  verTablero: 'Ver tablero',
 };
 
 // Los demás idiomas deben tener exactamente estas mismas claves.
