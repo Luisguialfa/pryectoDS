@@ -1,14 +1,24 @@
 // Importaciones
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { idiomas, textos } from '@salon/compartido';
 import { useIdioma } from '../idioma/ContextoIdioma';
+import { useSesion } from '../sesion/ContextoSesion';
 import { colores } from '../tema';
 
-// Hoja de ajustes que se abre con el engranaje. Por ahora solo tiene el idioma.
+// Hoja de ajustes que se abre con el engranaje: idioma y, con sesión iniciada, la cuenta.
 export default function Ajustes() {
   const { idioma, texto, cambiarIdioma } = useIdioma();
+  const { sesion, perfil, ocupado, cerrarSesion } = useSesion();
+
+  const usuario = sesion?.user;
+  const nombre = perfil?.nick ?? usuario?.user_metadata?.full_name ?? usuario?.email ?? '';
+
+  async function salir() {
+    router.back(); // se cierra la hoja; al quedar sin sesión se muestra la pantalla de entrada
+    await cerrarSesion();
+  }
 
   return (
     <View style={estilos.hoja}>
@@ -55,6 +65,40 @@ export default function Ajustes() {
           );
         })}
       </View>
+
+      {usuario && (
+        <>
+          <Text style={[estilos.seccion, estilos.seccionSiguiente]}>{texto.cuenta}</Text>
+          <View style={estilos.grupo}>
+            <View style={estilos.opcion}>
+              <View style={estilos.inicial}>
+                <Text style={estilos.inicialTexto}>{nombre.charAt(0).toUpperCase()}</Text>
+              </View>
+              <View style={estilos.datos}>
+                <Text style={estilos.nombre} numberOfLines={1}>{nombre}</Text>
+                {usuario.email && (
+                  <Text style={estilos.correo} numberOfLines={1}>{usuario.email}</Text>
+                )}
+              </View>
+            </View>
+            <Pressable
+              onPress={salir}
+              disabled={ocupado}
+              accessibilityRole="button"
+              style={({ pressed }) => [estilos.opcion, estilos.separador, pressed && estilos.presionada]}
+            >
+              {ocupado ? (
+                <ActivityIndicator color={colores.error} />
+              ) : (
+                <Ionicons name="log-out-outline" size={22} color={colores.error} />
+              )}
+              <Text style={[estilos.nombre, estilos.salir]}>
+                {ocupado ? texto.cerrandoSesion : texto.cerrarSesion}
+              </Text>
+            </Pressable>
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -87,4 +131,17 @@ const estilos = StyleSheet.create({
   bandera: { fontSize: 24 },
   nombre: { flex: 1, fontSize: 17, color: colores.texto },
   nombreElegido: { fontWeight: '700' },
+  seccionSiguiente: { marginTop: 24 },
+  inicial: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colores.primario,
+  },
+  inicialTexto: { fontSize: 18, fontWeight: '700', color: colores.superficie },
+  datos: { flex: 1 },
+  correo: { marginTop: 2, fontSize: 14, color: colores.textoSuave },
+  salir: { color: colores.error, fontWeight: '600' },
 });

@@ -10,21 +10,21 @@ import { colores } from '../tema';
 
 // Pantalla principal: el salón con los juegos disponibles.
 export default function Salon() {
-  const { t } = useIdioma();
+  const { texto } = useIdioma();
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
           <View style={estilos.titulos}>
-            <Text style={estilos.saludo}>{t.bienvenida}</Text>
-            <Text style={estilos.titulo}>{t.titulo}</Text>
+            <Text style={estilos.saludo}>{texto.bienvenida}</Text>
+            <Text style={estilos.titulo}>{texto.titulo}</Text>
           </View>
 
           <Pressable
             onPress={() => router.push('/ajustes')}
             accessibilityRole="button"
-            accessibilityLabel={t.ajustes}
+            accessibilityLabel={texto.ajustes}
             hitSlop={8}
             style={({ pressed }) => [estilos.engranaje, pressed && estilos.presionado]}
           >
@@ -32,7 +32,7 @@ export default function Salon() {
           </Pressable>
         </View>
 
-        <Text style={estilos.subtitulo}>{t.eligeJuego}</Text>
+        <Text style={estilos.subtitulo}>{texto.eligeJuego}</Text>
 
         <View style={estilos.lista}>
           {juegos.map((juego) => (
@@ -43,7 +43,7 @@ export default function Salon() {
 
       {/* Acceso provisional a la prueba de conexión de SCRUM-11. */}
       <Link href="/conexion" style={estilos.enlace}>
-        {t.probarConexion}
+        {texto.probarConexion}
       </Link>
     </SafeAreaView>
   );
