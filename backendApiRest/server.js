@@ -1,12 +1,17 @@
 const express = require('express');
-const supabase = require('./supabase');
 const authMiddleware = require('./authMiddleware');
 const obtenerOCrearPerfil = require('./servicioPerfiles');
+const obtenerJuegos = require('./catalogoJuegos');
+const RegistroMotores = require('./registroMotores');
+const MotorDePrueba = require('./motorDePrueba');
+const procesarMovimiento = require('./servicioJuegos');
 const app = express();
+const registro = new RegistroMotores();
+registro.registrarMotor(new MotorDePrueba());
 const PORT = 3000;
 
 app.use(express.json());
-app.use(authMiddleware);
+
 
 app.get('/api/salud', (req, res) => {
     res.status(200).json({
@@ -34,6 +39,40 @@ app.post('/api/perfil/inicializar', authMiddleware, async(req, res)=>{
         res.status(500).json({error: "Error al inicializar el perfil"});
     }
 })
+
+app.post('/api/juegos/movimiento', authMiddleware, (req, res) => {
+    try {
+        const { juego, estado, movimiento } = req.body ?? {};
+
+        if (typeof juego !== 'string' || !estado || !movimiento) {
+            return res.status(400).json({
+                error: "Datos incompletos"
+            });
+        }
+
+        const resultado = procesarMovimiento(
+            registro,
+            juego,
+            estado,
+            movimiento,
+            req.user.id
+        );
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            error: "Error al procesar el movimiento"
+        });
+    }
+});
+
+app.get('/api/juegos', authMiddleware, (req, res) => {
+    const juegos = obtenerJuegos();
+    return res.status(200).json(juegos);
+});
+
 app.listen(PORT, () => {
     console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
 });
