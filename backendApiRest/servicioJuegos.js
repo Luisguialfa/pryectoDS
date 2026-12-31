@@ -48,18 +48,26 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
 
     let nuevoEstado = motor.aplicarMovimiento(estado, movimiento);
 
+    // Estado justo después de la jugada del jugador, antes de que responda la computadora.
+    // Con esto y los pasos de la computadora, la app puede mostrar cada jugada por separado.
+    const estadoJugador = nuevoEstado;
+    let pasosComputadora = [];
+
     if (motor.tipo === "damas" && nuevoEstado.jugadorActual === "CPU") {
-        nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado);
+        ({ estado: nuevoEstado, pasos: pasosComputadora } = ejecutarTurnoComputadora(motor, nuevoEstado));
     }
 
     return {
         valido: true,
         motivo: null,
-        estado: nuevoEstado
+        estado: nuevoEstado,
+        estadoJugador,
+        pasosComputadora
     };
 
     function ejecutarTurnoComputadora(motor, estado) {
     const computadora = new ComputadoraDamas(motor);
+    const pasos = []; // cada jugada de la computadora con el estado que dejó
 
     while (estado.jugadorActual === "CPU" &&
            !motor.juegoTerminado(estado)) {
@@ -71,10 +79,27 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
         }
 
         estado = motor.aplicarMovimiento(estado, movimiento);
+        pasos.push({ jugada: { origen: movimiento.origen, destino: movimiento.destino }, estado });
     }
 
-    return estado;
+    return { estado, pasos };
 }
+}
+
+// Jugadas que el jugador puede hacer ahora (para marcarlas en el tablero).
+// Las calcula el motor del juego; si no es su turno o el motor no lo permite, la lista va vacía.
+function obtenerMovimientosDisponibles(registro, juego, estado, usuarioId) {
+    const motor = registro.obtenerMotor(juego);
+    if (!motor || typeof motor.obtenerMovimientosLegales !== 'function') {
+        return [];
+    }
+    if (!estado || estado.jugadorActual !== usuarioId) {
+        return [];
+    }
+    return motor.obtenerMovimientosLegales(estado)
+        .map(({ origen, destino }) => ({ origen, destino }));
 }
 
 module.exports = procesarMovimiento;
+module.exports.procesarMovimiento = procesarMovimiento;
+module.exports.obtenerMovimientosDisponibles = obtenerMovimientosDisponibles;

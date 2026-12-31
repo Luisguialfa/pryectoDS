@@ -166,9 +166,9 @@ class MotorDeDamas extends Juego {
 
     #crearTablero(dimension) {
         if (!Number.isSafeInteger(dimension) ||
-            dimension < 12 ||
+            dimension < 8 ||
             dimension % 2 !== 0) {
-            throw new RangeError("Usá una dimensión par de mínimo 12");
+            throw new RangeError("Usá una dimensión par de mínimo 8");
         }
         const filasPorJugador = (dimension - 2) / 2;
         return crearTablero(dimension, dimension, ({ fila, columna }) => {

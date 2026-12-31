@@ -1,10 +1,12 @@
 const express = require('express');
 const authMiddleware = require('./authMiddleware');
 const obtenerOCrearPerfil = require('./servicioPerfiles');
+const rutasPerfiles = require('./rutasPerfiles');
 const obtenerJuegos = require('./catalogoJuegos');
 const RegistroMotores = require('./registroMotores');
 const MotorDePrueba = require('./motorDePrueba');
 const procesarMovimiento = require('./servicioJuegos');
+const { obtenerMovimientosDisponibles } = require('./servicioJuegos');
 const MotorDeDamas = require('./motorDeDamas');
 const app = express();
 const registro = new RegistroMotores();
@@ -42,6 +44,9 @@ app.post('/api/perfil/inicializar', authMiddleware, async(req, res)=>{
     }
 })
 
+// Consultar y actualizar el perfil (SCRUM-19): GET y PUT /api/perfil
+app.use('/api/perfil', authMiddleware, rutasPerfiles);
+
 app.post('/api/juegos/movimiento', authMiddleware, (req, res) => {
     try {
         const { juego, estado, movimiento } = req.body ?? {};
@@ -67,6 +72,21 @@ app.post('/api/juegos/movimiento', authMiddleware, (req, res) => {
         return res.status(500).json({
             error: "Error al procesar el movimiento"
         });
+    }
+});
+
+// Jugadas disponibles para el jugador en este estado (la app las marca en el tablero).
+app.post('/api/juegos/movimientos-disponibles', authMiddleware, (req, res) => {
+    try {
+        const { juego, estado } = req.body ?? {};
+        if (typeof juego !== 'string' || !estado) {
+            return res.status(400).json({ error: "Datos incompletos" });
+        }
+        const movimientos = obtenerMovimientosDisponibles(registro, juego, estado, req.user.id);
+        return res.status(200).json({ movimientos });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Error al consultar los movimientos" });
     }
 });
 
