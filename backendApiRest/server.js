@@ -5,9 +5,11 @@ const obtenerJuegos = require('./catalogoJuegos');
 const RegistroMotores = require('./registroMotores');
 const MotorDePrueba = require('./motorDePrueba');
 const procesarMovimiento = require('./servicioJuegos');
+const MotorDeDamas = require('./motorDeDamas');
 const app = express();
 const registro = new RegistroMotores();
 registro.registrarMotor(new MotorDePrueba());
+registro.registrarMotor(new MotorDeDamas());
 const PORT = 3000;
 
 app.use(express.json());
@@ -71,6 +73,54 @@ app.post('/api/juegos/movimiento', authMiddleware, (req, res) => {
 app.get('/api/juegos', authMiddleware, (req, res) => {
     const juegos = obtenerJuegos();
     return res.status(200).json(juegos);
+});
+
+app.post('/api/juegos/inicializar', authMiddleware, (req, res) => {
+    try {
+        const { juego, configuracion } = req.body ?? {};
+
+        if (typeof juego !== 'string' || !configuracion) {
+            return res.status(400).json({ error: "Datos incompletos" });
+        }
+
+        const motor = registro.obtenerMotor(juego);
+
+        if (!motor) {
+            return res.status(404).json({ error: "Juego no encontrado" });
+        }
+
+        const modo = configuracion.modo ?? "multijugador";
+
+        if (modo === "computadora") {
+            if (motor.tipo !== "damas") {
+                return res.status(400).json({ error: "Modo no disponible" });
+            }
+
+            configuracion.jugador2Id = "CPU";
+
+        } else if (modo === "multijugador") {
+            if (!configuracion.jugador2Id ||
+                configuracion.jugador2Id === "CPU") {
+                return res.status(400).json({ error: "Jugador inválido" });
+            }
+
+        } else {
+            return res.status(400).json({ error: "Modo inválido" });
+        }
+
+        configuracion.jugador1Id = req.user.id;
+
+        const estado = motor.crearEstadoInicial(configuracion);
+
+        res.status(200).json({ juego, estado });
+
+    } catch (error) {
+        if (error instanceof RangeError) {
+            return res.status(400).json({ error: error.message });
+        }
+
+        res.status(500).json({ error: "Error al iniciar la partida" });
+    }
 });
 
 app.listen(PORT, () => {
