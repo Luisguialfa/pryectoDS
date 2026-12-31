@@ -1,4 +1,11 @@
-import type { Perfil, RespuestaSalud } from './tipos';
+import type {
+  CambiosPerfil,
+  MovimientosDisponibles,
+  Partida,
+  Perfil,
+  RespuestaSalud,
+  ResultadoJugada,
+} from './tipos';
 
 const TIEMPO_MAXIMO_MS = 8000;
 
@@ -30,4 +37,65 @@ export function inicializarPerfil(urlApi: string, token: string): Promise<Perfil
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   });
+}
+
+// Perfil del jugador que inició sesión (nick, idioma preferido y nivel).
+export function obtenerPerfil(urlApi: string, token: string): Promise<Perfil> {
+  return pedirJson<Perfil>(urlApi, '/api/perfil', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+// Guarda el nick y/o el idioma preferido y devuelve el perfil actualizado.
+export function actualizarPerfil(urlApi: string, token: string, cambios: CambiosPerfil): Promise<Perfil> {
+  return enviarJson<Perfil>(urlApi, '/api/perfil', token, cambios, 'PUT');
+}
+
+// Petición con JSON y la sesión del jugador.
+function enviarJson<T>(
+  urlApi: string,
+  ruta: string,
+  token: string,
+  cuerpo: unknown,
+  metodo: 'POST' | 'PUT' = 'POST',
+): Promise<T> {
+  return pedirJson<T>(urlApi, ruta, {
+    method: metodo,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+}
+
+// Crea una partida nueva. La configuración depende del juego,
+// por ejemplo para Damas: { modo: 'computadora', dimension: 8 }.
+export function iniciarPartida<Estado>(
+  urlApi: string,
+  token: string,
+  juego: string,
+  configuracion: Record<string, unknown>,
+): Promise<Partida<Estado>> {
+  return enviarJson(urlApi, '/api/juegos/inicializar', token, { juego, configuracion });
+}
+
+// Envía una jugada al motor del juego. Si se juega contra la computadora,
+// el estado que vuelve ya incluye la respuesta de la computadora.
+export function enviarJugada<Estado, Jugada>(
+  urlApi: string,
+  token: string,
+  juego: string,
+  estado: Estado,
+  movimiento: Jugada,
+): Promise<ResultadoJugada<Estado>> {
+  return enviarJson(urlApi, '/api/juegos/movimiento', token, { juego, estado, movimiento });
+}
+
+// Jugadas que el jugador puede hacer en este estado. Las calcula el motor del API,
+// así la app las marca en el tablero sin conocer las reglas del juego.
+export function consultarMovimientosDisponibles<Estado, Jugada>(
+  urlApi: string,
+  token: string,
+  juego: string,
+  estado: Estado,
+): Promise<MovimientosDisponibles<Jugada>> {
+  return enviarJson(urlApi, '/api/juegos/movimientos-disponibles', token, { juego, estado });
 }

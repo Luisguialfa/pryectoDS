@@ -72,9 +72,18 @@ function crearEstiloMemoria(fondo: string, reverso: string, borde: string): Esti
   };
 }
 
-// El primer estilo de cada juego es el que se usa si el jugador no elige otro.
+// Estilos de cada juego: el primero va con el tema claro y el segundo con el oscuro.
 export const estilosDamas = [damasClasico, damasAzul];
 export const estilosMemoria = [
-  crearEstiloMemoria('#166534', '#1d4ed8', '#14532d'),
-  crearEstiloMemoria('#4c1d95', '#db2777', '#2e1065'),
+  crearEstiloMemoria('#166534', '#1d4ed8', '#14532d'), // Bosque (claro)
+  crearEstiloMemoria('#4c1d95', '#db2777', '#2e1065'), // Noche (oscuro)
 ];
+
+// Tema de la app. Con un solo ajuste cambian los colores de la app y el estilo de todos los tableros.
+export type Tema = 'claro' | 'oscuro';
+export const temas: Tema[] = ['claro', 'oscuro'];
+
+// Estilo del tablero de un juego según el tema: claro → Clásico / Bosque, oscuro → Azul / Noche.
+export function estiloDelTema(estilos: EstiloTablero[], tema: Tema): EstiloTablero {
+  return estilos[tema === 'oscuro' ? 1 : 0] ?? estilos[0];
+}
