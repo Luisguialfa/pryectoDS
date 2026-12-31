@@ -3,28 +3,35 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { ProveedorIdioma, useIdioma } from '../idioma/ContextoIdioma';
+import { useIdiomaDelPerfil } from '../perfil/useIdiomaDelPerfil';
 import { ProveedorSesion, useSesion } from '../sesion/ContextoSesion';
-import { colores } from '../tema';
+import { ProveedorTema, useEstilosTema, useTema, type Colores } from '../tema';
 
-// Todas las pantallas quedan dentro del idioma y de la sesión, así todas los comparten.
+// Todas las pantallas quedan dentro del idioma, la sesión y el tema, así todas los comparten.
 export default function Layout() {
   return (
     <ProveedorIdioma>
       <ProveedorSesion>
-        <Pantallas />
-        <StatusBar style="dark" />
+        <ProveedorTema>
+          <Pantallas />
+        </ProveedorTema>
       </ProveedorSesion>
     </ProveedorIdioma>
   );
 }
 
 function Pantallas() {
+  const { tema, colores } = useTema();
+  const estilos = useEstilosTema(crearEstilos);
   const { texto } = useIdioma();
   const { sesion, cargando } = useSesion();
   const conSesion = !!sesion;
+  useIdiomaDelPerfil(); // al entrar, aplica el idioma guardado en el perfil
 
   return (
     <>
+      {/* Hora y batería del teléfono: oscuras en el tema claro y claras en el oscuro. */}
+      <StatusBar style={tema === 'oscuro' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerTransparent: false,
@@ -39,7 +46,7 @@ function Pantallas() {
         <Stack.Protected guard={conSesion}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="juego/[id]" options={{ title: '' }} />
-          <Stack.Screen name="conexion" options={{ title: texto.probarConexion }} />
+          <Stack.Screen name="perfil" options={{ title: texto.perfil }} />
         </Stack.Protected>
 
         {/* Solo sin sesión: la pantalla de entrada. Va antes de las demás para que
@@ -53,7 +60,7 @@ function Pantallas() {
           name="ajustes"
           options={{
             presentation: 'formSheet',
-            sheetAllowedDetents: conSesion ? [0.7] : [0.45],
+            sheetAllowedDetents: [0.6, 0.95], // se puede subir para ver todos los ajustes
             sheetGrabberVisible: true,
             sheetCornerRadius: 28,
             headerShown: false,
@@ -73,11 +80,13 @@ function Pantallas() {
   );
 }
 
-const estilos = StyleSheet.create({
-  cargando: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colores.fondo,
-  },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    cargando: {
+      ...StyleSheet.absoluteFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colores.fondo,
+    },
+  });
+}

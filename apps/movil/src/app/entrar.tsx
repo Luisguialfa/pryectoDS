@@ -4,10 +4,12 @@ import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIdioma } from '../idioma/ContextoIdioma';
 import { useSesion } from '../sesion/ContextoSesion';
-import { colores } from '../tema';
+import { useEstilosTema, useTema, type Colores } from '../tema';
 
 // Pantalla de entrada: se muestra mientras no hay sesión iniciada.
 export default function Entrar() {
+  const { colores } = useTema();
+  const estilos = useEstilosTema(crearEstilos);
   const { texto } = useIdioma();
   const { iniciarSesion, ocupado, error } = useSesion();
 
@@ -68,72 +70,74 @@ export default function Entrar() {
   );
 }
 
-const estilos = StyleSheet.create({
-  pantalla: { flex: 1, paddingHorizontal: 24, backgroundColor: colores.fondo },
-  engranaje: {
-    alignSelf: 'flex-end',
-    marginTop: 8,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colores.superficie,
-    shadowColor: colores.sombra,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  presionado: { opacity: 0.6 },
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  logos: { flexDirection: 'row', marginBottom: 28 },
-  logo: {
-    width: 84,
-    height: 84,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colores.sombra,
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  logoMemoria: { backgroundColor: '#db2777', transform: [{ rotate: '-8deg' }], marginRight: -12 },
-  logoDamas: { backgroundColor: '#2563eb', transform: [{ rotate: '8deg' }], marginTop: 16 },
-  emoji: { fontSize: 40 },
-  titulo: { fontSize: 34, fontWeight: '800', color: colores.texto, textAlign: 'center' },
-  descripcion: {
-    marginTop: 10,
-    fontSize: 17,
-    lineHeight: 24,
-    color: colores.textoSuave,
-    textAlign: 'center',
-  },
-  abajo: { paddingBottom: 16, gap: 14 },
-  aviso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: colores.errorFondo,
-  },
-  avisoTexto: { flex: 1, fontSize: 15, color: colores.error },
-  boton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    height: 56,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    backgroundColor: colores.superficie,
-    shadowColor: colores.sombra,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  botonTexto: { fontSize: 17, fontWeight: '600', color: colores.texto },
-  nota: { fontSize: 13, color: colores.textoSuave, textAlign: 'center' },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    pantalla: { flex: 1, paddingHorizontal: 24, backgroundColor: colores.fondo },
+    engranaje: {
+      alignSelf: 'flex-end',
+      marginTop: 8,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colores.superficie,
+      shadowColor: colores.sombra,
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    presionado: { opacity: 0.6 },
+    centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    logos: { flexDirection: 'row', marginBottom: 28 },
+    logo: {
+      width: 84,
+      height: 84,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: colores.sombra,
+      shadowOpacity: 0.15,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+    },
+    logoMemoria: { backgroundColor: '#db2777', transform: [{ rotate: '-8deg' }], marginRight: -12 },
+    logoDamas: { backgroundColor: '#2563eb', transform: [{ rotate: '8deg' }], marginTop: 16 },
+    emoji: { fontSize: 40 },
+    titulo: { fontSize: 34, fontWeight: '800', color: colores.texto, textAlign: 'center' },
+    descripcion: {
+      marginTop: 10,
+      fontSize: 17,
+      lineHeight: 24,
+      color: colores.textoSuave,
+      textAlign: 'center',
+    },
+    abajo: { paddingBottom: 16, gap: 14 },
+    aviso: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      padding: 12,
+      borderRadius: 12,
+      backgroundColor: colores.errorFondo,
+    },
+    avisoTexto: { flex: 1, fontSize: 15, color: colores.error },
+    boton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      height: 56,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colores.borde,
+      backgroundColor: colores.superficie,
+      shadowColor: colores.sombra,
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    botonTexto: { fontSize: 17, fontWeight: '600', color: colores.texto },
+    nota: { fontSize: 13, color: colores.textoSuave, textAlign: 'center' },
+  });
+}

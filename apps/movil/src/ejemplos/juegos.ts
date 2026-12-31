@@ -6,7 +6,7 @@ import {
   type Textos,
 } from '@salon/compartido';
 
-import { ejemploDamas, ejemploMemoria } from './tableros';
+import { ejemploMemoria } from './tableros';
 
 // Juegos del salón. Según SCRUM-16, esta lista vendrá del API; mientras, está aquí.
 
@@ -16,8 +16,8 @@ export type InfoJuego = {
   color: string;
   nombre: keyof Textos;
   descripcion: keyof Textos;
-  tablero: Tablero;
-  estilos: EstiloTablero[];
+  tablero?: Tablero;        // tablero de ejemplo, solo para juegos que aún no tienen motor
+  estilos: EstiloTablero[]; // [tema claro, tema oscuro]
 };
 
 export const juegos: InfoJuego[] = [
@@ -36,7 +36,6 @@ export const juegos: InfoJuego[] = [
     color: '#2563eb',
     nombre: 'damas',
     descripcion: 'descripcionDamas',
-    tablero: ejemploDamas,
     estilos: estilosDamas,
   },
 ];

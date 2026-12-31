@@ -8,12 +8,16 @@ const BORDE = 4;
 type Props = {
   tablero: DatosTablero;
   estilo: EstiloTablero;
-  resaltadas?: Posicion[];
+  resaltadas?: Posicion[];   // casilla elegida (borde)
+  destinos?: Posicion[];     // casillas a las que se puede mover (gris con un aro)
+  marcadas?: Posicion[];     // última jugada del rival (tono suave)
   alTocar: (posicion: Posicion) => void;
 };
 
+const contiene = (lista: Posicion[], posicion: Posicion) => lista.some((otra) => mismaPosicion(otra, posicion));
+
 // Dibuja el tablero de cualquier juego. No aplica reglas: solo avisa qué casilla se tocó.
-export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: Props) {
+export default function Tablero({ tablero, estilo, resaltadas = [], destinos = [], marcadas = [], alTocar }: Props) {
   const { texto } = useIdioma();
 
   // La casilla más grande con la que el tablero se ve completo en la pantalla.
@@ -28,7 +32,9 @@ export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: P
         <View key={fila} style={estilos.fila}>
           {casillasFila.map((casilla, columna) => {
             const posicion = { fila, columna };
-            const resaltada = resaltadas.some((otra) => mismaPosicion(otra, posicion));
+            const resaltada = contiene(resaltadas, posicion);
+            const destino = contiene(destinos, posicion);
+            const marcada = contiene(marcadas, posicion);
             return (
               <Pressable
                 key={columna}
@@ -38,10 +44,20 @@ export default function Tablero({ tablero, estilo, resaltadas = [], alTocar }: P
                 style={[
                   estilos.casilla,
                   { width: lado, height: lado, backgroundColor: estilo.fondos[casilla.fondo] },
-                  resaltada && { borderWidth: 3, borderColor: estilo.resaltado },
+                  (resaltada || destino) && { borderWidth: 3, borderColor: estilo.resaltado },
                 ]}
               >
+                {marcada && <View style={[estilos.capa, { backgroundColor: estilo.resaltado, opacity: 0.35 }]} />}
+                {destino && <View style={[estilos.capa, estilos.capaDestino]} />}
                 {casilla.ficha && <Ficha estilo={estilo.fichas[casilla.ficha]} lado={lado} />}
+                {destino && !casilla.ficha && (
+                  <View
+                    style={[
+                      estilos.aro,
+                      { width: lado * 0.34, height: lado * 0.34, borderRadius: lado * 0.17, borderColor: estilo.resaltado },
+                    ]}
+                  />
+                )}
               </Pressable>
             );
           })}
@@ -83,4 +99,7 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row' },
   casilla: { alignItems: 'center', justifyContent: 'center' },
   ficha: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  capa: { ...StyleSheet.absoluteFill },
+  capaDestino: { backgroundColor: 'rgba(80, 80, 80, 0.55)' },
+  aro: { borderWidth: 4, backgroundColor: 'rgba(255, 255, 255, 0.35)' },
 });

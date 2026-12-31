@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import * as WebBrowser from 'expo-web-browser';
 import type { Session } from '@supabase/supabase-js';
-import { inicializarPerfil, type Perfil, type Textos } from '@salon/compartido';
+import {
+  actualizarPerfil,
+  inicializarPerfil,
+  type CambiosPerfil,
+  type Perfil,
+  type Textos,
+} from '@salon/compartido';
+import { urlApi } from '../servicios/api';
 import { supabase } from '../servicios/supabase';
 
 // Control de Acceso: quién inició sesión y cómo entrar o salir.
@@ -13,11 +20,11 @@ type ValorSesion = {
   error: keyof Textos | null;     // clave del texto a mostrar, así sale en el idioma elegido
   iniciarSesion: () => Promise<void>;
   cerrarSesion: () => Promise<void>;
+  // Guarda nick y/o idioma en el API. Devuelve true si se guardó.
+  guardarPerfil: (cambios: CambiosPerfil) => Promise<boolean>;
 };
 
 const ContextoSesion = createContext<ValorSesion | null>(null);
-
-const urlApi = process.env.EXPO_PUBLIC_API_URL?.trim();
 
 // Dirección a la que Supabase devuelve después de Google. Usa el esquema de la app (app.json → scheme)
 // y no exp://IP:8081, porque Supabase rechaza las direcciones con una IP aunque estén en Redirect URLs.
@@ -104,6 +111,17 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     }
   }
 
+  async function guardarPerfil(cambios: CambiosPerfil): Promise<boolean> {
+    const tokenActual = sesion?.access_token;
+    if (!urlApi || !tokenActual) return false;
+    try {
+      setPerfil(await actualizarPerfil(urlApi, tokenActual, cambios));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function cerrarSesion() {
     if (!supabase) return;
     setOcupado(true);
@@ -118,7 +136,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   return (
     <ContextoSesion.Provider
-      value={{ sesion, perfil, cargando, ocupado, error, iniciarSesion, cerrarSesion }}
+      value={{ sesion, perfil, cargando, ocupado, error, iniciarSesion, cerrarSesion, guardarPerfil }}
     >
       {children}
     </ContextoSesion.Provider>
