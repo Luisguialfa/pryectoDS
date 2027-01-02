@@ -10,8 +10,10 @@ type ValorIdioma = {
   cambiarIdioma: (idioma: Idioma) => void;    // se cambia el idioma a todas las pantallas al seleccionado
 };
 
+// Contexto para compartir el idioma y sus traducciones entre los componentes.
 const ContextoIdioma = createContext<ValorIdioma | null>(null);
 
+// Se trae el idioma que tiene el celular y se pone como predeterminado
 function idiomaDelCelular(): Idioma {
   return elegirIdioma(getLocales().map((locale) => locale.languageCode ?? ''));
 }
@@ -27,7 +29,7 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
   );
 }
 
-// Uso en una pantalla: const { t } = useIdioma();  y luego  <Text>{t.titulo}</Text>
+// Uso en una pantalla: const { texto } = useIdioma();  y luego  <Text>{texto.titulo}</Text>
 export function useIdioma(): ValorIdioma {
   const valor = useContext(ContextoIdioma);
   if (!valor) throw new Error('useIdioma debe usarse dentro de ProveedorIdioma');

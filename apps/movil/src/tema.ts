@@ -7,4 +7,6 @@ export const colores = {
   primario: '#4f46e5',
   borde: '#e5e7eb',
   sombra: '#1e1b4b',
+  error: '#b91c1c',
+  errorFondo: '#fee2e2',
 };
