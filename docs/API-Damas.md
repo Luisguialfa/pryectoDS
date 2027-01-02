@@ -1,41 +1,27 @@
-# API REST - Damas
+# API REST - Damas Españolas
 
 ## 1. Información general
 
-URL base de desarrollo: http://localhost:3000/api
+El motor de Damas permite jugar contra otro usuario o contra
+la computadora mediante un tablero de dimensiones configurables.
 
-Todas las solicitudes requieren autenticación mediante Supabase.
+Para consultar la autenticación, creación de sesiones y endpoints
+comunes, revisar [API-Sesiones.md](./API-Sesiones.md).
 
-### Headers
+## 2. Configuración de la partida
 
-```http
-Content-Type: application/json
-Authorization: Bearer <access_token>
-```
-
-## 2. Inicializar partida
-
-**POST** `/juegos/inicializar`
-
-Crea el estado inicial de una partida de damas.
-
-### Entrada
+**POST** `/api/juegos/inicializar`
 
 ```json
 {
     "juego": "damas",
     "configuracion": {
-        "jugador2Id": "id-segundo-jugador",
-        "dimension": 12
+        "modo": "computadora",
+        "dimension": 12,
+        "cantidadPartidas": 1
     }
 }
 ```
-
-| Campo | Tipo | Descripción |
-|---|---|---|
-| juego | string | Identificador del motor |
-| jugador2Id | string | Identificador del segundo jugador |
-| dimension | integer | Cantidad de filas y columnas |
 
 ### Restricciones
 
@@ -43,40 +29,37 @@ Crea el estado inicial de una partida de damas.
 - La dimensión mínima es 12.
 - La dimensión debe ser par.
 - El motor no establece una dimensión máxima.
-- El primer jugador se obtiene del token de autenticación.
+- El jugador 1 controla las fichas blancas.
+- El jugador 2 controla las fichas negras.
+- Las fichas blancas realizan el primer movimiento.
 
-### Salida
+## 3. Estructura del estado
 
-Ejemplo simplificado, omitiendo las casillas del tablero.
+Ejemplo simplificado de una partida.
 
-```json
+```js
 {
-    "juego": "damas",
-    "estado": {
-        "jugador1Id": "id-jugador-1",
-        "jugador2Id": "id-jugador-2",
-        "jugadorActual": "id-jugador-1",
-        "ganador": null,
-        "capturaEnCurso": null,
-        "tablero": {
-            "filas": 12,
-            "columnas": 12,
-            "casillas": []
-        }
+    jugador1Id: "id-jugador-1",
+    jugador2Id: "CPU",
+    jugadorActual: "id-jugador-1",
+    ganador: null,
+    capturaEnCurso: null,
+    tablero: {
+        filas: 12,
+        columnas: 12,
+        casillas: []
     }
 }
 ```
 
-## 3. Estructura del estado
-
-| Atributo | Tipo | Descripción |
-|---|---|---|
-| jugador1Id | string | Jugador de fichas blancas |
-| jugador2Id | string | Jugador de fichas negras |
-| jugadorActual | string/null | ID del jugador que tiene el turno |
-| ganador | string/null | ID del ganador |
-| capturaEnCurso | object/null | Posición de la ficha que debe continuar capturando |
-| tablero | object | Estado actual del tablero |
+| Atributo | Descripción |
+|---|---|
+| jugador1Id | Identificador del jugador de fichas blancas |
+| jugador2Id | Identificador del jugador de fichas negras |
+| jugadorActual | Identificador del jugador con el turno |
+| ganador | Identificador del ganador o null |
+| capturaEnCurso | Posición de la ficha que debe continuar capturando |
+| tablero | Estado actual del tablero |
 
 ## 4. Estructura del tablero
 
@@ -122,71 +105,75 @@ En un tablero de 12x12, las filas y columnas van de 0 a 11.
 | ficha | blanca-corona | Corona blanca |
 | ficha | negra-corona | Corona negra |
 
-Una casilla vacía carece del atributo ficha.
+Las casillas vacías carecen del atributo ficha.
 
-Las fichas blancas comienzan abajo y avanzan hacia filas menores.
-Las fichas negras comienzan arriba y avanzan hacia filas mayores.
+## 5. Realizar un movimiento
 
-## 5. Realizar movimiento
+**POST** `/api/juegos/movimiento`
 
-**POST** `/juegos/movimiento`
-
-### Entrada
-
-El frontend debe enviar el último estado completo recibido del servidor.
-
-```js
+```json
 {
-    juego: "damas",
-    estado: estadoActual,
-    movimiento: {
-        origen: {
-            fila: 7,
-            columna: 0
+    "sesionId": "550e8400-e29b-41d4-a716-446655440000",
+    "version": 0,
+    "movimiento": {
+        "origen": {
+            "fila": 7,
+            "columna": 0
         },
-        destino: {
-            fila: 6,
-            columna: 1
+        "destino": {
+            "fila": 6,
+            "columna": 1
         }
     }
 }
 ```
 
-Este ejemplo corresponde al tablero inicial de 12x12.
+El ejemplo corresponde a una partida inicial de 12x12
+contra la computadora.
 
 | Campo | Descripción |
 |---|---|
-| origen | Posición de la ficha seleccionada |
-| destino | Posición donde se desea colocar la ficha |
+| sesionId | Identificador de la sesión |
+| version | Última versión recibida del servidor |
+| origen | Coordenadas de la ficha seleccionada |
+| destino | Coordenadas de la casilla destino |
 
-La identidad del jugador se obtiene del token de autenticación.
+El servidor recupera el tablero desde la base de datos
+y determina automáticamente la validez del movimiento.
 
-El motor determina automáticamente las capturas, coronaciones y cambios de turno.
+## 6. Reglas implementadas
 
-### Respuesta válida
+### Fichas normales
 
-```js
-{
-    valido: true,
-    motivo: null,
-    estado: estadoActualizado
-}
-```
+- Se desplazan una casilla diagonalmente hacia adelante.
+- Las blancas avanzan hacia filas menores.
+- Las negras avanzan hacia filas mayores.
+- Capturan hacia adelante saltando una ficha rival.
+- La casilla de destino debe estar disponible.
 
-### Respuesta inválida
+### Coronas
 
-```js
-{
-    valido: false,
-    motivo: "MOVIMIENTO_NO_DIAGONAL",
-    estado: estadoAnterior
-}
-```
+- Se desplazan diagonalmente en ambas direcciones.
+- Pueden recorrer varias casillas.
+- Pueden capturar fichas rivales a distancia.
+- No pueden atravesar fichas propias.
 
-## 6. Capturas consecutivas
+### Capturas
 
-Cuando una ficha puede continuar capturando, el servidor mantiene
-el turno del jugador y devuelve la posición de dicha ficha.
+- Las capturas son obligatorias.
+- Si existen varias capturas disponibles, el jugador puede elegir.
+- Una ficha puede realizar múltiples capturas consecutivas.
+- Las fichas capturadas son eliminadas por el servidor.
+
+### Coronación
+
+Una ficha normal se convierte en corona cuando alcanza
+la última fila del lado contrario al finalizar su secuencia.
+
+## 7. Capturas consecutivas
+
+Cuando una ficha puede continuar capturando, el servidor
+mantiene el turno del jugador y devuelve su posición.
 
 ```json
 {
@@ -197,16 +184,38 @@ el turno del jugador y devuelve la posición de dicha ficha.
 }
 ```
 
-La interfaz debe permitir continuar únicamente con esa ficha.
+El frontend debe permitir continuar únicamente con esa ficha.
 
-Cada captura se envía como una solicitud de movimiento independiente.
+Cada captura del jugador humano se envía mediante
+una solicitud de movimiento independiente.
 
-## 7. Finalización de la partida
+## 8. Modo contra computadora
 
-La partida termina cuando un jugador se queda sin fichas
-o sin movimientos legales.
+La computadora utiliza una estrategia heurística que evalúa
+los movimientos disponibles mediante simulaciones.
 
-Ejemplo de los campos correspondientes.
+Los criterios de evaluación incluyen:
+
+- Posibilidad de ganar la partida.
+- Captura de fichas enemigas.
+- Prioridad de captura de coronas.
+- Posibilidad de coronación.
+- Capturas consecutivas.
+- Riesgo de permitir capturas al adversario.
+
+La computadora ejecuta automáticamente su turno.
+
+El frontend recibe el tablero actualizado después de
+completar las jugadas correspondientes.
+
+## 9. Finalización de la partida
+
+La partida termina cuando un jugador:
+
+- Se queda sin fichas.
+- Se queda sin movimientos legales.
+
+Ejemplo de los atributos correspondientes.
 
 ```json
 {
@@ -216,9 +225,10 @@ Ejemplo de los campos correspondientes.
 }
 ```
 
-La interfaz debe mostrar al ganador y deshabilitar los movimientos.
+El frontend debe mostrar el ganador y deshabilitar
+los movimientos posteriores.
 
-## 8. Motivos de movimientos inválidos
+## 10. Motivos de movimientos inválidos
 
 | Motivo | Descripción |
 |---|---|
@@ -235,114 +245,17 @@ La interfaz debe mostrar al ganador y deshabilitar los movimientos.
 | No es el turno del jugador | Turno incorrecto |
 | El jugador no pertenece a la partida | Usuario ajeno |
 | La partida ha terminado | Partida finalizada |
-| Juego no encontrado | Motor inexistente |
 
-## 9. Códigos HTTP
+## 11. Consideraciones para el frontend
 
-| Código | Descripción |
-|---|---|
-| 200 | Solicitud procesada |
-| 400 | Datos incompletos o configuración inválida |
-| 401 | Autenticación inválida |
-| 404 | Motor no encontrado al inicializar |
-| 500 | Error interno del servidor |
+- Utilizar siempre la última versión recibida.
+- Enviar únicamente el identificador de sesión, versión y movimiento.
+- Actualizar el tablero con el estado devuelto por el servidor.
+- Respetar las capturas consecutivas.
+- Respetar el turno indicado por el servidor.
+- Consultar la sesión durante el turno del rival.
+- Deshabilitar movimientos después de finalizar la partida.
 
-Un movimiento rechazado por las reglas del juego devuelve HTTP 200
-con el atributo valido en false.
-
-## 10. Flujo recomendado para el frontend
-
-1. Autenticar al usuario mediante Supabase.
-2. Solicitar la inicialización de la partida.
-3. Guardar el estado recibido.
-4. Renderizar el tablero.
-5. Seleccionar una ficha y un destino.
-6. Enviar el movimiento al servidor.
-7. Verificar el atributo valido.
-8. Actualizar el tablero con el estado recibido.
-9. Verificar capturas consecutivas, turno y ganador.
-10. Repetir hasta finalizar la partida.
-
-## 11. Limitaciones actuales
-
-- El estado de la partida se administra temporalmente desde el cliente.
-- La persistencia de partidas está pendiente.
-- La sincronización entre dispositivos está pendiente.
-- El modo contra la computadora está pendiente.
-- La existencia del segundo jugador todavía no se verifica.
-
-## Modalidades de juego
-
-El motor de damas permite jugar contra otra persona o contra la computadora.
-
-La modalidad se selecciona mediante el atributo `modo` dentro de `configuracion`.
-
-| Modalidad | Valor |
-|---|---|
-| Contra otra persona | `multijugador` |
-| Contra la computadora | `computadora` |
-
-Si se omite el atributo `modo`, se utiliza multijugador por defecto.
-
-### Partida multijugador
-
-```json
-{
-    "juego": "damas",
-    "configuracion": {
-        "modo": "multijugador",
-        "jugador2Id": "id-del-oponente",
-        "dimension": 12
-    }
-}
-```
-
-### Partida contra la computadora
-
-```json
-{
-    "juego": "damas",
-    "configuracion": {
-        "modo": "computadora",
-        "dimension": 12
-    }
-}
-```
-
-El servidor asigna automáticamente el identificador "CPU" al segundo jugador.
-
-### Funcionamiento de la computadora
-
-- El usuario controla las fichas blancas.
-- La computadora controla las fichas negras.
-- El usuario realiza el primer movimiento.
-- La computadora responde automáticamente cuando le corresponde jugar.
-- La computadora puede realizar capturas consecutivas.
-- El servidor devuelve el estado actualizado después de completar el turno de la computadora.
-
-### Estrategia de la computadora
-
-La computadora utiliza una estrategia heurística de dificultad media
-que evalúa los movimientos disponibles según los siguientes criterios.
-
-- Posibilidad de ganar la partida.
-- Captura de fichas enemigas.
-- Prioridad de captura de coronas.
-- Posibilidad de coronación.
-- Capturas consecutivas.
-- Riesgo de permitir capturas al adversario.
-
-### Consideraciones para el frontend
-
-Se utiliza el mismo endpoint de movimientos para ambas modalidades.
-
-El frontend únicamente debe enviar el movimiento del usuario.
-El servidor procesa automáticamente el turno de la computadora.
-
-Si el usuario tiene una captura consecutiva pendiente, conserva
-su turno hasta completar la secuencia.
-
-El frontend debe utilizar el estado devuelto por el servidor
-para actualizar el tablero.
-
-Esta versión está destinada a pruebas de integración.
+Actualmente el motor de Damas devuelve un arreglo de eventos vacío.
+La interfaz puede comparar el tablero anterior con el actualizado
+para identificar los cambios realizados.
