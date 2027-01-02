@@ -1,4 +1,6 @@
-const ComputadoraDamas = require('./srcComputadora/computadoraDamas');
+const EstrategiaDamas = require('./srcComputadora/estrategiaDamas');
+const EstrategiaMemoria = require('./srcComputadora/estrategiaMemoria');
+const JugadorAutomatico = require('./srcComputadora/jugadorAutomatico');
 function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
 
     if (!registro.existeMotor(juego)) {
@@ -48,7 +50,11 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
 
     let nuevoEstado = motor.aplicarMovimiento(estado, movimiento);
 
-    if (motor.tipo === "damas" && nuevoEstado.jugadorActual === "CPU") {
+    if (motor.tipo === "memoria" && nuevoEstado.jugador2Id === "CPU") {
+        registrarRecuerdo(nuevoEstado, movimiento);
+    }
+
+    if (nuevoEstado.jugadorActual === "CPU") {
         nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado);
     }
 
@@ -59,22 +65,46 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
     };
 
     function ejecutarTurnoComputadora(motor, estado) {
-    const computadora = new ComputadoraDamas(motor);
+        while (estado.jugadorActual === "CPU" &&
+            !motor.juegoTerminado(estado)) {
 
-    while (estado.jugadorActual === "CPU" &&
-           !motor.juegoTerminado(estado)) {
+            let estrategia;
 
-        const movimiento = computadora.elegirMovimiento(estado);
+            if (motor.tipo === "damas") {
+                estrategia = new EstrategiaDamas(motor);
+            } else if (motor.tipo === "memoria") {
+                estrategia = new EstrategiaMemoria(estado.memoriaCPU);
+            } else {
+                throw new Error("Estrategia no disponible");
+            }
 
-        if (!movimiento) {
-            break;
+            const computadora = new JugadorAutomatico(motor, estrategia);
+            const movimiento = computadora.elegirMovimiento(estado);
+
+            if (!movimiento) {
+                break;
+            }
+
+            estado = motor.aplicarMovimiento(estado, movimiento);
+
+            if (motor.tipo === "memoria") {
+                registrarRecuerdo(estado, movimiento);
+            }
         }
 
-        estado = motor.aplicarMovimiento(estado, movimiento);
+        return estado;
     }
 
-    return estado;
+    
 }
+
+function registrarRecuerdo(estado, movimiento) {
+    const { fila, columna } = movimiento;
+    const carta = estado.tablero.casillas[fila][columna];
+
+    const estrategia = new EstrategiaMemoria(estado.memoriaCPU);
+
+    estrategia.recordarCarta(fila, columna, carta.valor);
 }
 
 module.exports = procesarMovimiento;
