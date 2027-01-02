@@ -125,7 +125,25 @@ class MotorDeMemoria extends Juego {
     }
 
     jugadasValidas(estado) {
-        
+        if (this.juegoTerminado(estado)) {
+            return [];
+        }
+
+        const tablero = estado.tablero;
+        const movimientos = [];
+
+        for (let fila = 0; fila < tablero.filas; fila++) {
+            for (let columna = 0; columna < tablero.columnas; columna++) {
+
+                const carta = tablero.casillas[fila][columna];
+
+                if (!carta.encontrada && carta.fondo === "oculta") {
+                    movimientos.push({ fila, columna });
+                }
+            }
+        }
+
+        return movimientos;
     }
 
     #generarCartas(dimension) {

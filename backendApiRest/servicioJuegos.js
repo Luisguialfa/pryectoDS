@@ -48,6 +48,12 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
         };
     }
 
+    const eventos = [];
+
+    if (motor.tipo === "memoria") {
+        eventos.push(...generarEventosMemoria(estado, movimiento));
+    }
+
     let nuevoEstado = motor.aplicarMovimiento(estado, movimiento);
 
     if (motor.tipo === "memoria" && nuevoEstado.jugador2Id === "CPU") {
@@ -55,16 +61,17 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
     }
 
     if (nuevoEstado.jugadorActual === "CPU") {
-        nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado);
+        nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado, eventos);
     }
 
     return {
         valido: true,
         motivo: null,
-        estado: nuevoEstado
+        estado: nuevoEstado,
+        eventos: eventos
     };
 
-    function ejecutarTurnoComputadora(motor, estado) {
+    function ejecutarTurnoComputadora(motor, estado, eventos) {
         while (estado.jugadorActual === "CPU" &&
             !motor.juegoTerminado(estado)) {
 
@@ -83,6 +90,10 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
 
             if (!movimiento) {
                 break;
+            }
+
+            if (motor.tipo === "memoria") {
+                eventos.push(...generarEventosMemoria(estado, movimiento));
             }
 
             estado = motor.aplicarMovimiento(estado, movimiento);
@@ -105,6 +116,42 @@ function registrarRecuerdo(estado, movimiento) {
     const estrategia = new EstrategiaMemoria(estado.memoriaCPU);
 
     estrategia.recordarCarta(fila, columna, carta.valor);
+}
+
+function generarEventosMemoria(estado, movimiento) {
+    const eventos = [];
+    const tablero = estado.tablero.casillas;
+    const { fila, columna } = movimiento;
+
+    const carta = tablero[fila][columna];
+
+    eventos.push({
+        tipo: "CARTA_DESCUBIERTA",
+        jugador: estado.jugadorActual,
+        fila: fila,
+        columna: columna,
+        valor: carta.valor
+    });
+
+    if (estado.posicionPrimeraCarta) {
+        const posicion = estado.posicionPrimeraCarta;
+
+        const primeraCarta = tablero[posicion.fila][posicion.columna];
+
+        if (primeraCarta.valor === carta.valor) {
+            eventos.push({
+                tipo: "PAREJA_CORRECTA",
+                jugador: estado.jugadorActual
+            });
+        } else {
+            eventos.push({
+                tipo: "PAREJA_INCORRECTA",
+                jugador: estado.jugadorActual
+            });
+        }
+    }
+
+    return eventos;
 }
 
 module.exports = procesarMovimiento;
