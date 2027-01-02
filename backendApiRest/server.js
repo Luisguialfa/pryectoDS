@@ -79,7 +79,7 @@ app.post('/api/juegos/inicializar', authMiddleware, (req, res) => {
     try {
         const { juego, configuracion } = req.body ?? {};
 
-        if (typeof juego !== 'string' || !configuracion?.jugador2Id) {
+        if (typeof juego !== 'string' || !configuracion) {
             return res.status(400).json({ error: "Datos incompletos" });
         }
 
@@ -87,6 +87,25 @@ app.post('/api/juegos/inicializar', authMiddleware, (req, res) => {
 
         if (!motor) {
             return res.status(404).json({ error: "Juego no encontrado" });
+        }
+
+        const modo = configuracion.modo ?? "multijugador";
+
+        if (modo === "computadora") {
+            if (motor.tipo !== "damas") {
+                return res.status(400).json({ error: "Modo no disponible" });
+            }
+
+            configuracion.jugador2Id = "CPU";
+
+        } else if (modo === "multijugador") {
+            if (!configuracion.jugador2Id ||
+                configuracion.jugador2Id === "CPU") {
+                return res.status(400).json({ error: "Jugador inválido" });
+            }
+
+        } else {
+            return res.status(400).json({ error: "Modo inválido" });
         }
 
         configuracion.jugador1Id = req.user.id;
