@@ -161,7 +161,7 @@ class MotorDeDamas extends Juego {
             return true;
         }
 
-        return this.obtenerMovimientosLegales(estado).length === 0;
+        return this.jugadasValidas(estado).length === 0;
     }
 
     #crearTablero(dimension) {
@@ -457,7 +457,7 @@ class MotorDeDamas extends Juego {
         return capturas;
     }
 
-    obtenerMovimientosLegales(estado) {
+    jugadasValidas(estado) {
         if (estado.ganador !== null || estado.jugadorActual === null) {
             return [];
         }

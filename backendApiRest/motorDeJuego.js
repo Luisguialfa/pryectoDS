@@ -19,6 +19,14 @@ class Juego{
     juegoTerminado(estado){
     }
 
+    jugadasValidas(estado) {
+
+    }
+
+    obtenerEstadoPublico(estado) {
+        return estado;
+    }
+
     get tipo() {
         return this.#tipo;
     }

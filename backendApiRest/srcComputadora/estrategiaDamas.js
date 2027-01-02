@@ -1,23 +1,22 @@
-class ComputadoraDamas {
+class EstrategiaDamas {
 
     constructor(motor) {
         this.motor = motor;
     }
 
-    elegirMovimiento(estado) {
-        const movimientos = this.motor.obtenerMovimientosLegales(estado);
-        if (movimientos.length === 0) {
-            return null;
-        }
+    elegirMovimiento(estado, movimientos) {
         let mejorMovimiento = null;
         let mejorPuntaje = -Infinity;
+
         for (const movimiento of movimientos) {
             const puntaje = this.#evaluarMovimiento(estado, movimiento);
+
             if (puntaje > mejorPuntaje) {
                 mejorPuntaje = puntaje;
                 mejorMovimiento = movimiento;
             }
         }
+
         return mejorMovimiento;
     }
 
@@ -68,7 +67,7 @@ class ComputadoraDamas {
         }
 
         // Evaluar posibles capturas del rival
-        const movimientosRival = this.motor.obtenerMovimientosLegales(nuevoEstado);
+        const movimientosRival = this.motor.jugadasValidas(nuevoEstado);
 
         for (const jugada of movimientosRival) {
             if (jugada.capturada) {
@@ -81,4 +80,4 @@ class ComputadoraDamas {
     }
 }
 
-module.exports = ComputadoraDamas;
+module.exports = EstrategiaDamas;

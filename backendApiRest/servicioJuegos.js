@@ -1,4 +1,6 @@
-const ComputadoraDamas = require('./srcComputadora/computadoraDamas');
+const EstrategiaDamas = require('./srcComputadora/estrategiaDamas');
+const EstrategiaMemoria = require('./srcComputadora/estrategiaMemoria');
+const JugadorAutomatico = require('./srcComputadora/jugadorAutomatico');
 function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
 
     if (!registro.existeMotor(juego)) {
@@ -46,35 +48,110 @@ function procesarMovimiento(registro, juego, estado, movimiento, usuarioId) {
         };
     }
 
+    const eventos = [];
+
+    if (motor.tipo === "memoria") {
+        eventos.push(...generarEventosMemoria(estado, movimiento));
+    }
+
     let nuevoEstado = motor.aplicarMovimiento(estado, movimiento);
 
-    if (motor.tipo === "damas" && nuevoEstado.jugadorActual === "CPU") {
-        nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado);
+    if (motor.tipo === "memoria" && nuevoEstado.jugador2Id === "CPU") {
+        registrarRecuerdo(nuevoEstado, movimiento);
+    }
+
+    if (nuevoEstado.jugadorActual === "CPU") {
+        nuevoEstado = ejecutarTurnoComputadora(motor, nuevoEstado, eventos);
     }
 
     return {
         valido: true,
         motivo: null,
-        estado: nuevoEstado
+        estado: nuevoEstado,
+        eventos: eventos
     };
 
-    function ejecutarTurnoComputadora(motor, estado) {
-    const computadora = new ComputadoraDamas(motor);
+    function ejecutarTurnoComputadora(motor, estado, eventos) {
+        while (estado.jugadorActual === "CPU" &&
+            !motor.juegoTerminado(estado)) {
 
-    while (estado.jugadorActual === "CPU" &&
-           !motor.juegoTerminado(estado)) {
+            let estrategia;
 
-        const movimiento = computadora.elegirMovimiento(estado);
+            if (motor.tipo === "damas") {
+                estrategia = new EstrategiaDamas(motor);
+            } else if (motor.tipo === "memoria") {
+                estrategia = new EstrategiaMemoria(estado.memoriaCPU);
+            } else {
+                throw new Error("Estrategia no disponible");
+            }
 
-        if (!movimiento) {
-            break;
+            const computadora = new JugadorAutomatico(motor, estrategia);
+            const movimiento = computadora.elegirMovimiento(estado);
+
+            if (!movimiento) {
+                break;
+            }
+
+            if (motor.tipo === "memoria") {
+                eventos.push(...generarEventosMemoria(estado, movimiento));
+            }
+
+            estado = motor.aplicarMovimiento(estado, movimiento);
+
+            if (motor.tipo === "memoria") {
+                registrarRecuerdo(estado, movimiento);
+            }
         }
 
-        estado = motor.aplicarMovimiento(estado, movimiento);
+        return estado;
     }
 
-    return estado;
+    
 }
+
+function registrarRecuerdo(estado, movimiento) {
+    const { fila, columna } = movimiento;
+    const carta = estado.tablero.casillas[fila][columna];
+
+    const estrategia = new EstrategiaMemoria(estado.memoriaCPU);
+
+    estrategia.recordarCarta(fila, columna, carta.valor);
+}
+
+function generarEventosMemoria(estado, movimiento) {
+    const eventos = [];
+    const tablero = estado.tablero.casillas;
+    const { fila, columna } = movimiento;
+
+    const carta = tablero[fila][columna];
+
+    eventos.push({
+        tipo: "CARTA_DESCUBIERTA",
+        jugador: estado.jugadorActual,
+        fila: fila,
+        columna: columna,
+        valor: carta.valor
+    });
+
+    if (estado.posicionPrimeraCarta) {
+        const posicion = estado.posicionPrimeraCarta;
+
+        const primeraCarta = tablero[posicion.fila][posicion.columna];
+
+        if (primeraCarta.valor === carta.valor) {
+            eventos.push({
+                tipo: "PAREJA_CORRECTA",
+                jugador: estado.jugadorActual
+            });
+        } else {
+            eventos.push({
+                tipo: "PAREJA_INCORRECTA",
+                jugador: estado.jugadorActual
+            });
+        }
+    }
+
+    return eventos;
 }
 
 module.exports = procesarMovimiento;
